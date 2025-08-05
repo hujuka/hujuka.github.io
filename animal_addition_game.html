@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>动物数学乐园 - 儿童数学游戏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #8bc34a 0%, #4caf50 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            font-family: 'Comic Neue', cursive;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 25px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            border: 6px solid #ff9800;
+            padding: 15px;
+        }
+        
+        /* 背景装饰元素 */
+        .decoration {
+            position: absolute;
+            z-index: 0;
+        }
+        
+        .decoration.tree {
+            width: 60px;
+            height: 80px;
+            background: #4caf50;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            top: 15px;
+            left: 15px;
+        }
+        
+        .decoration.tree::after {
+            content: "";
+            position: absolute;
+            width: 45px;
+            height: 60px;
+            background: #388e3c;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            top: 8px;
+            left: 8px;
+        }
+        
+        .decoration.cloud {
+            width: 80px;
+            height: 32px;
+            background: white;
+            border-radius: 40px;
+            top: 30px;
+            right: 25px;
+            box-shadow: 
+                16px 0 0 0 white,
+                -16px 0 0 0 white,
+                0 -12px 0 0 white;
+        }
+        
+        .decoration.sun {
+            width: 50px;
+            height: 50px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            top: 15px;
+            right: 120px;
+            box-shadow: 0 0 15px #ffeb3b;
+        }
+        
+        /* 关卡选择界面样式 */
+        #level-selection {
+            padding: 25px 15px 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: #e91e63;
+            text-shadow: 2px 2px 0 #ffcdd2;
+            letter-spacing: 1px;
+        }
+        
+        .character {
+            width: 90px;
+            height: 90px;
+            background: #ff9800;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            position: relative;
+            border: 4px solid #ff5722;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .character::before {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            top: 22px;
+            left: 12px;
+        }
+        
+        .character::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            top: 22px;
+            right: 12px;
+        }
+        
+        .character .eye {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+            top: 33px;
+        }
+        
+        .character .eye.left { left: 30px; }
+        .character .eye.right { right: 30px; }
+        
+        .character .mouth {
+            position: absolute;
+            width: 38px;
+            height: 19px;
+            border-bottom: 4px solid #333;
+            border-radius: 0 0 50% 50%;
+            bottom: 22px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #5d4037;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+        
+        .levels-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        
+        .level-card {
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            border-radius: 20px;
+            padding: 18px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #0288d1;
+            transform: rotate(-2deg);
+        }
+        
+        .level-card:nth-child(even) {
+            transform: rotate(2deg);
+        }
+        
+        .level-card:hover {
+            transform: translateY(-6px) rotate(0deg);
+            box-shadow: 0 10px 16px rgba(0, 0, 0, 0.16);
+        }
+        
+        .level-card.locked {
+            filter: grayscale(0.8);
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #b0bec5 0%, #90a4ae 100%);
+            border-color: #78909c;
+        }
+        
+        .level-card.locked::after {
+            content: "🔒";
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 1.4rem;
+        }
+        
+        .level-icon {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .level-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: white;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.25);
+        }
+        
+        .level-info {
+            font-size: 0.95rem;
+            color: #e3f2fd;
+        }
+        
+        /* 游戏界面样式 */
+        #game-screen {
+            display: none;
+            padding: 15px 15px 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 8px;
+            gap: 10px;
+        }
+        
+        .game-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #e91e63;
+            background: #ffebee;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 2px solid #f48fb1;
+            flex: 1;
+            min-width: 160px;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff9c4;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 2px solid #ffd54f;
+        }
+        
+        .progress-text {
+            font-size: 1.1rem;
+            color: #5d4037;
+            font-weight: bold;
+        }
+        
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e3f2fd;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 2px solid #90caf9;
+            flex: 1;
+            min-width: 220px;
+        }
+        
+        .timer-icon {
+            font-size: 1.5rem;
+        }
+        
+        .timer-bar {
+            width: 100%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #bbdefb;
+        }
+        
+        .timer-progress {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #ffc107, #f44336);
+            border-radius: 8px;
+            transition: width 0.5s linear;
+        }
+        
+        /* 算式展示区 */
+        .formula-container {
+            background: #fff9c4;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 0 auto 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            border: 3px solid #ffd54f;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .formula-display {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #e91e63;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .formula-number {
+            background: #ffcdd2;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #f48fb1;
+        }
+        
+        .operator {
+            font-size: 3.2rem;
+            color: #2196f3;
+            padding: 0 5px;
+        }
+        
+        .equals {
+            font-size: 3.2rem;
+            color: #4caf50;
+            padding: 0 5px;
+        }
+        
+        /* 主游戏区域 */
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .animal-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            padding: 15px 12px;
+            border-radius: 20px;
+            background: rgba(255, 245, 157, 0.4);
+            border: 2px solid #ffd54f;
+            min-height: 300px;
+        }
+        
+        .visual-operator {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #2196f3;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+            padding: 0 10px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .visual-equals {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #4caf50;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+            padding: 0 10px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .animal-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 12px;
+        }
+        
+        .animal-cell {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.7rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            opacity: 0;
+            transform: translateY(15px);
+            border: 2px solid #ffccbc;
+        }
+        
+        .animal-cell.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 选项区域样式 */
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 15px;
+            padding: 0 15px;
+        }
+        
+        .option-btn {
+            min-height: 85px;
+            background: linear-gradient(135deg, #81d4fa 0%, #29b6f6 100%);
+            border: none;
+            border-radius: 22px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+            border: 3px solid #0288d1;
+        }
+        
+        .option-btn:nth-child(1) {
+            background: linear-gradient(135deg, #ef9a9a 0%, #e57373 100%);
+            border-color: #d32f2f;
+        }
+        
+        .option-btn:nth-child(2) {
+            background: linear-gradient(135deg, #a5d6a7 0%, #66bb6a 100%);
+            border-color: #388e3c;
+        }
+        
+        .option-btn:nth-child(3) {
+            background: linear-gradient(135deg, #fff59d 0%, #ffd54f 100%);
+            border-color: #ffa000;
+        }
+        
+        .option-btn:nth-child(4) {
+            background: linear-gradient(135deg, #b39ddb 0%, #7e57c2 100%);
+            border-color: #512da8;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .option-btn.correct {
+            animation: pulse 0.5s ease;
+        }
+        
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #bdbdbd 0%, #9e9e9e 100%);
+            opacity: 0.7;
+        }
+        
+        .option-btn.show-answer::after {
+            content: "✓";
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 1.8rem;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* 反馈和结束界面 */
+        .feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 45px;
+            border-radius: 25px;
+            font-size: 3rem;
+            font-weight: bold;
+            z-index: 100;
+            text-align: center;
+            transition: transform 0.3s ease;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            border: 4px solid #ffd54f;
+        }
+        
+        .feedback.visible {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .feedback.correct {
+            color: #4caf50;
+            border-color: #4caf50;
+        }
+        
+        .feedback.incorrect {
+            color: #f44336;
+            border-color: #f44336;
+        }
+        
+        .feedback-text {
+            margin-bottom: 15px;
+        }
+        
+        .answer-display {
+            font-size: 2.2rem;
+            color: #5d4037;
+            margin-top: 12px;
+        }
+        
+        #game-result {
+            display: none;
+            text-align: center;
+            padding: 30px 15px 25px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            color: #e91e63;
+            text-shadow: 2px 2px 0 #ffcdd2;
+        }
+        
+        .character-result {
+            width: 120px;
+            height: 120px;
+            background: #ff9800;
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            position: relative;
+            border: 5px solid #ff5722;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .character-result::before {
+            content: "";
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            top: 30px;
+            left: 25px;
+        }
+        
+        .character-result::after {
+            content: "";
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            top: 30px;
+            right: 25px;
+        }
+        
+        .character-result .eye {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #333;
+            border-radius: 50%;
+            top: 45px;
+        }
+        
+        .character-result .eye.left { left: 27px; }
+        .character-result .eye.right { right: 27px; }
+        
+        .character-result .mouth {
+            position: absolute;
+            width: 55px;
+            height: 27px;
+            border-bottom: 5px solid #333;
+            border-radius: 0 0 50% 50%;
+            bottom: 20px;
+        }
+        
+        .stars-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0 30px;
+        }
+        
+        .star {
+            font-size: 3.8rem;
+            color: #ddd;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.25);
+            transition: all 0.5s ease;
+        }
+        
+        .star.active {
+            color: #ffd54f;
+            text-shadow: 0 0 12px #ffd54f;
+            transform: scale(1.15);
+        }
+        
+        .result-text {
+            font-size: 1.8rem;
+            color: #5d4037;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            border: none;
+            border-radius: 45px;
+            padding: 15px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+            border: 3px solid #0288d1;
+        }
+        
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        #level-btn {
+            background: linear-gradient(135deg, #a5d6a7 0%, #66bb6a 100%);
+            border-color: #388e3c;
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 响应式设计 - 高度自适应 */
+        @media (max-height: 700px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .character {
+                width: 75px;
+                height: 75px;
+            }
+            
+            .character::before, .character::after {
+                width: 25px;
+                height: 25px;
+                top: 18px;
+            }
+            
+            .character .eye {
+                top: 28px;
+            }
+            
+            .character .eye.left { left: 25px; }
+            .character .eye.right { right: 25px; }
+            
+            .character .mouth {
+                width: 30px;
+                height: 15px;
+                bottom: 18px;
+            }
+            
+            .header p {
+                font-size: 1.1rem;
+            }
+            
+            .levels-container {
+                gap: 15px;
+            }
+            
+            .level-card {
+                padding: 15px 10px;
+                border-radius: 18px;
+            }
+            
+            .level-icon {
+                font-size: 2.8rem;
+            }
+            
+            .level-title {
+                font-size: 1.2rem;
+            }
+            
+            .level-info {
+                font-size: 0.9rem;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .decoration {
+                display: none;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+                margin-bottom: 8px;
+            }
+            
+            .character {
+                width: 60px;
+                height: 60px;
+                margin-bottom: 10px;
+            }
+            
+            .character::before, .character::after {
+                width: 20px;
+                height: 20px;
+                top: 15px;
+            }
+            
+            .character .eye {
+                width: 10px;
+                height: 10px;
+                top: 22px;
+            }
+            
+            .character .eye.left { left: 20px; }
+            .character .eye.right { right: 20px; }
+            
+            .character .mouth {
+                width: 25px;
+                height: 12px;
+                bottom: 15px;
+                border-bottom-width: 3px;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .levels-container {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 12px;
+                margin-top: 15px;
+            }
+            
+            .level-card {
+                padding: 12px 8px;
+            }
+            
+            .level-icon {
+                font-size: 2.5rem;
+                margin-bottom: 8px;
+            }
+            
+            .level-title {
+                font-size: 1.1rem;
+            }
+            
+            .level-info {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* 响应式设计 - 宽度自适应 */
+        @media (max-width: 768px) {
+            .levels-container {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            }
+            
+            .formula-display {
+                font-size: 2.5rem;
+            }
+            
+            .formula-number {
+                width: 55px;
+                height: 55px;
+            }
+            
+            .animal-cell {
+                width: 60px;
+                height: 60px;
+                font-size: 2.3rem;
+            }
+            
+            .option-btn {
+                min-height: 75px;
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .game-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .game-title, .progress-container, .timer-container {
+                width: 100%;
+            }
+            
+            .timer-bar {
+                min-width: 150px;
+            }
+            
+            .formula-display {
+                font-size: 2.2rem;
+                gap: 6px;
+            }
+            
+            .formula-number {
+                width: 48px;
+                height: 48px;
+                font-size: 1.8rem;
+            }
+            
+            .operator, .equals {
+                font-size: 2.5rem;
+            }
+            
+            .animal-column {
+                min-height: 270px;
+                padding: 12px 10px;
+            }
+            
+            .animal-cell {
+                width: 55px;
+                height: 55px;
+                font-size: 2rem;
+            }
+            
+            .visual-operator, .visual-equals {
+                font-size: 3rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .formula-display {
+                font-size: 1.9rem;
+            }
+            
+            .formula-number {
+                width: 42px;
+                height: 42px;
+            }
+            
+            .animal-cell {
+                width: 48px;
+                height: 48px;
+                font-size: 1.8rem;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .option-btn {
+                min-height: 70px;
+                font-size: 2rem;
+            }
+            
+            .visual-operator, .visual-equals {
+                font-size: 2.5rem;
+                min-width: 50px;
+            }
+        }
+        
+        @media (orientation: landscape) {
+            .container {
+                max-width: 95%;
+            	max-width: 900px;
+            }
+            
+            .game-grid {
+                gap: 10px;
+                margin: 15px 0;
+            }
+            
+            .animal-column {
+                min-height: 200px;
+                padding: 10px 8px;
+            }
+            
+            .animal-cell {
+                width: 45px;
+                height: 45px;
+                font-size: 1.7rem;
+            }
+            
+            .options-container {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .option-btn {
+                min-height: 60px;
+                font-size: 1.8rem;
+            }
+            
+            .formula-container {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .formula-display {
+                font-size: 2rem;
+            }
+            
+            .formula-number {
+                width: 40px;
+                height: 40px;
+                font-size: 1.6rem;
+            }
+        }
+        
+        @media (orientation: landscape) and (max-height: 500px) {
+            .character {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .character::before, .character::after {
+                width: 15px;
+                height: 15px;
+                top: 12px;
+            }
+            
+            .character .eye {
+                top: 18px;
+                width: 8px;
+                height: 8px;
+            }
+            
+            .character .eye.left { left: 15px; }
+            .character .eye.right { right: 15px; }
+            
+            .character .mouth {
+                width: 20px;
+                height: 10px;
+                bottom: 12px;
+                border-bottom-width: 2px;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem;
+            }
+            
+            .level-card {
+                padding: 10px 6px;
+            }
+            
+            .level-icon {
+                font-size: 2rem;
+            }
+            
+            .level-title {
+                font-size: 1rem;
+            }
+            
+            .level-info {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 背景装饰 -->
+        <div class="decoration tree"></div>
+        <div class="decoration cloud"></div>
+        <div class="decoration sun"></div>
+        
+        <!-- 关卡选择界面 -->
+        <div id="level-selection">
+            <div class="header">
+                <h1>🐾 动物数学乐园 🐾</h1>
+                <p>欢迎来到动物乐园！帮助小动物们解决数学问题，收集小星星吧！</p>
+            </div>
+            <div class="levels-container" id="levels-container">
+                <!-- 关卡卡片由JS动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 游戏界面 -->
+        <div id="game-screen">
+            <div class="game-header">
+                <div class="game-title" id="level-name">10以内加法</div>
+                <div class="progress-container">
+                    <div class="progress-text" id="progress">题目: 1/5</div>
+                </div>
+                <div class="timer-container">
+                    <div class="timer-icon">⏱️</div>
+                    <div class="timer-bar">
+                        <div class="timer-progress" id="timer-progress"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 算式展示区 -->
+            <div class="formula-container">
+                <div class="formula-display">
+                    <div class="formula-number" id="left-number">?</div>
+                    <div class="operator">+</div>
+                    <div class="formula-number" id="right-number">?</div>
+                    <div class="equals">=</div>
+                    <div class="formula-number" id="result-number">?</div>
+                </div>
+            </div>
+            
+            <!-- 主游戏区域 -->
+            <div class="game-area">
+                <div class="animal-column" id="animal-left">
+                    <div class="animal-grid" id="grid-left">
+                        <!-- 左侧动物网格由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="visual-operator">+</div>
+                
+                <div class="animal-column" id="animal-right">
+                    <div class="animal-grid" id="grid-right">
+                        <!-- 右侧动物网格由JS动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="visual-equals">=</div>
+            </div>
+            
+            <div class="options-container" id="options">
+                <!-- 选项按钮由JS动态生成 -->
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <div class="feedback-text" id="feedback-text">正确!</div>
+                <div class="answer-display" id="answer-display"></div>
+            </div>
+        </div>
+        
+        <!-- 游戏结果界面 -->
+        <div id="game-result">
+            <div class="result-title">恭喜你完成关卡!</div>
+            
+            
+            <div class="result-text" id="result-text">你获得了 <span id="star-count">0</span> 颗小星星!</div>
+            
+            <div class="stars-container" id="stars-container">
+                <!-- 星星由JS动态生成 -->
+            </div>
+            
+            <button class="btn" id="retry-btn">再玩一次</button>
+            <button class="btn" id="level-btn">返回关卡</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏配置
+        const config = {
+            totalQuestions: 5,
+            timeLimit: 10
+        };
+        
+        // 动物图标库
+        const animals = ["🐶", "🐱", "🐰", "🦊", "🐯", "🐮", "🐷", "🐼", "🐨", "🦁"];
+        
+        // 关卡配置
+        const levels = {
+            addition: {
+                id: "addition",
+                name: "10以内加法",
+                icon: "➕",
+                description: "计算动物总数",
+                unlocked: true,
+                generateQuestion: function() {
+                    const num1 = Math.floor(Math.random() * 5) + 1; // 1-5
+                    const num2 = Math.floor(Math.random() * 5) + 1; // 1-5
+                    return {
+                        left: num1,
+                        right: num2,
+                        answer: num1 + num2,
+                        animal: this.animal // 使用关卡统一的动物
+                    };
+                }
+            },
+            subtraction: {
+                id: "subtraction",
+                name: "10以内减法",
+                icon: "➖",
+                description: "计算动物差异",
+                unlocked: false,
+                generateQuestion: function() {
+                    const num2 = Math.floor(Math.random() * 4) + 1; // 1-4
+                    const num1 = Math.floor(Math.random() * (10 - num2)) + num2 + 1; // 确保结果为正
+                    return {
+                        left: num1,
+                        right: num2,
+                        answer: num1 - num2,
+                        animal: this.animal
+                    };
+                }
+            },
+            multiplication: {
+                id: "multiplication",
+                name: "5以内乘法",
+                icon: "✖️",
+                description: "计算动物组数",
+                unlocked: false,
+                generateQuestion: function() {
+                    const num1 = Math.floor(Math.random() * 4) + 1; // 1-4
+                    const num2 = Math.floor(Math.random() * 4) + 1; // 1-4
+                    return {
+                        left: num1,
+                        right: num2,
+                        answer: num1 * num2,
+                        animal: this.animal
+                    };
+                }
+            }
+        };
+        
+        // 游戏状态
+        let gameState = {
+            currentLevel: null,
+            currentQuestion: 1,
+            score: 0,
+            timer: null,
+            timeLeft: config.timeLimit,
+            gameProgress: {}
+        };
+        
+        // DOM 元素
+        const levelSelection = document.getElementById('level-selection');
+        const gameScreen = document.getElementById('game-screen');
+        const gameResult = document.getElementById('game-result');
+        const levelsContainer = document.getElementById('levels-container');
+        const gridLeft = document.getElementById('grid-left');
+        const gridRight = document.getElementById('grid-right');
+        const optionsContainer = document.getElementById('options');
+        const levelName = document.getElementById('level-name');
+        const progress = document.getElementById('progress');
+        const timerProgress = document.getElementById('timer-progress');
+        const feedback = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const answerDisplay = document.getElementById('answer-display');
+        const resultText = document.getElementById('result-text');
+        const starCount = document.getElementById('star-count');
+        const starsContainer = document.getElementById('stars-container');
+        const leftNumber = document.getElementById('left-number');
+        const rightNumber = document.getElementById('right-number');
+        const resultNumber = document.getElementById('result-number');
+        const retryBtn = document.getElementById('retry-btn');
+        const levelBtn = document.getElementById('level-btn');
+        const animalLeft = document.getElementById('animal-left');
+        const animalRight = document.getElementById('animal-right');
+        
+        // 初始化游戏
+        function initGame() {
+            loadProgress();
+            renderLevelSelection();
+            setupEventListeners();
+        }
+        
+        // 加载游戏进度
+        function loadProgress() {
+            const savedProgress = localStorage.getItem('animalMathGameProgress');
+            if (savedProgress) {
+                gameState.gameProgress = JSON.parse(savedProgress);
+                
+                // 更新关卡解锁状态
+                for (const levelId in levels) {
+                    if (gameState.gameProgress.unlockedLevels.includes(levelId)) {
+                        levels[levelId].unlocked = true;
+                    }
+                }
+            } else {
+                // 初始进度
+                gameState.gameProgress = {
+                    unlockedLevels: ['addition'],
+                    scores: {
+                        addition: 0
+                    }
+                };
+            }
+        }
+        
+        // 保存游戏进度
+        function saveProgress() {
+            localStorage.setItem('animalMathGameProgress', JSON.stringify(gameState.gameProgress));
+        }
+        
+        // 渲染关卡选择界面
+        function renderLevelSelection() {
+            levelsContainer.innerHTML = '';
+            
+            for (const levelId in levels) {
+                const level = levels[levelId];
+                const levelCard = document.createElement('div');
+                levelCard.className = `level-card ${level.unlocked ? '' : 'locked'}`;
+                levelCard.dataset.level = levelId;
+                
+                levelCard.innerHTML = `
+                    <div class="level-icon">${level.icon}</div>
+                    <div class="level-title">${level.name}</div>
+                    <div class="level-info">${level.description}</div>
+                    ${level.unlocked ? '' : '<div class="lock-icon">🔒</div>'}
+                `;
+                
+                if (level.unlocked) {
+                    levelCard.addEventListener('click', () => startLevel(levelId));
+                }
+                
+                levelsContainer.appendChild(levelCard);
+            }
+        }
+        
+        // 开始关卡
+        function startLevel(levelId) {
+            gameState.currentLevel = levelId;
+            gameState.currentQuestion = 1;
+            gameState.score = 0;
+            gameState.timeLeft = config.timeLimit;
+            
+            // 为关卡随机选择一个动物
+            levels[levelId].animal = animals[Math.floor(Math.random() * animals.length)];
+            
+            levelSelection.style.display = 'none';
+            gameScreen.style.display = 'block';
+            gameResult.style.display = 'none';
+            
+            levelName.textContent = levels[levelId].name;
+            updateProgress();
+            generateQuestion();
+        }
+        
+        // 生成题目
+        function generateQuestion() {
+            // 清空网格和选项
+            gridLeft.innerHTML = '';
+            gridRight.innerHTML = '';
+            optionsContainer.innerHTML = '';
+            
+            const level = levels[gameState.currentLevel];
+            const question = level.generateQuestion();
+            
+            // 更新算式展示区
+            leftNumber.textContent = question.left;
+            rightNumber.textContent = question.right;
+            resultNumber.textContent = "?";
+            
+            // 渲染左侧动物网格
+            for (let i = 0; i < 5; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'animal-cell';
+                if (i < question.left) {
+                    cell.textContent = level.animal;
+                }
+                gridLeft.appendChild(cell);
+            }
+            
+            // 渲染右侧动物网格
+            for (let i = 0; i < 5; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'animal-cell';
+                if (i < question.right) {
+                    cell.textContent = level.animal;
+                }
+                gridRight.appendChild(cell);
+            }
+            
+            // 添加淡入动画
+            setTimeout(() => {
+                const cells = document.querySelectorAll('.animal-cell');
+                cells.forEach((cell, index) => {
+                    setTimeout(() => {
+                        cell.classList.add('visible');
+                    }, index * 100);
+                });
+            }, 100);
+            
+            // 生成选项
+            generateOptions(question.answer);
+            
+            // 启动计时器
+            startTimer(question.answer);
+        }
+        
+        // 生成选项
+        function generateOptions(correctAnswer) {
+            const options = [correctAnswer];
+            
+            // 生成干扰项
+            while (options.length < 4) {
+                // 生成1-10范围内的干扰项
+                const offset = Math.floor(Math.random() * 3) + 1;
+                const fake = correctAnswer + (Math.random() > 0.5 ? offset : -offset);
+                
+                // 验证有效性：排除负数/零/重复项
+                if (fake > 0 && fake <= 10 && !options.includes(fake)) {
+                    options.push(fake);
+                }
+            }
+            
+            // 随机排序选项
+            shuffleArray(options);
+            
+            // 创建选项按钮
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn fade-in';
+                button.textContent = option;
+                button.dataset.value = option;
+                button.addEventListener('click', () => checkAnswer(option, correctAnswer));
+                optionsContainer.appendChild(button);
+            });
+        }
+        
+        // 检查答案
+        function checkAnswer(selected, correct) {
+            // 停止计时器
+            clearInterval(gameState.timer);
+            
+            const options = document.querySelectorAll('.option-btn');
+            let isCorrect = selected === correct;
+            
+            // 更新算式展示区
+            resultNumber.textContent = correct;
+            
+            // 显示反馈
+            feedbackText.textContent = isCorrect ? "太棒了! ✓" : "再试一次!";
+            answerDisplay.textContent = isCorrect ? "" : `正确答案是: ${correct}`;
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'} visible`;
+            
+            // 更新分数
+            if (isCorrect) {
+                gameState.score++;
+            }
+            
+            // 标记选项按钮
+            options.forEach(btn => {
+                if (parseInt(btn.dataset.value) === correct) {
+                    btn.classList.add('show-answer');
+                }
+                if (parseInt(btn.dataset.value) === selected && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+                btn.disabled = true;
+            });
+            
+            // 进入下一题或结束游戏
+            setTimeout(() => {
+                feedback.classList.remove('visible');
+                
+                if (gameState.currentQuestion < config.totalQuestions) {
+                    gameState.currentQuestion++;
+                    updateProgress();
+                    generateQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2000);
+        }
+        
+        // 启动计时器
+        function startTimer(correctAnswer) {
+            gameState.timeLeft = config.timeLimit;
+            timerProgress.style.width = '100%';
+            
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                timerProgress.style.width = `${(gameState.timeLeft / config.timeLimit) * 100}%`;
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    // 超时处理
+                    checkAnswer(-1, correctAnswer);
+                }
+            }, 1000);
+        }
+        
+        // 更新进度显示
+        function updateProgress() {
+            progress.textContent = `题目: ${gameState.currentQuestion}/${config.totalQuestions}`;
+        }
+        
+        // 结束游戏
+        function endGame() {
+            // 更新游戏进度
+            if (!gameState.gameProgress.scores[gameState.currentLevel] || 
+                gameState.score > gameState.gameProgress.scores[gameState.currentLevel]) {
+                gameState.gameProgress.scores[gameState.currentLevel] = gameState.score;
+                
+                // 解锁下一关
+                const levelIds = Object.keys(levels);
+                const currentIndex = levelIds.indexOf(gameState.currentLevel);
+                if (currentIndex !== -1 && currentIndex < levelIds.length - 1) {
+                    const nextLevelId = levelIds[currentIndex + 1];
+                    if (!gameState.gameProgress.unlockedLevels.includes(nextLevelId)) {
+                        gameState.gameProgress.unlockedLevels.push(nextLevelId);
+                        levels[nextLevelId].unlocked = true;
+                    }
+                }
+            }
+            
+            saveProgress();
+            
+            // 显示结果
+            gameScreen.style.display = 'none';
+            gameResult.style.display = 'block';
+            
+            // 渲染星星评分
+            renderStars();
+        }
+        
+        // 渲染星星评分
+        function renderStars() {
+            starsContainer.innerHTML = '';
+            starCount.textContent = gameState.score;
+            resultText.innerHTML = `你获得了 <span class="star-count">${gameState.score}</span> 颗小星星!`;
+            
+            for (let i = 0; i < config.totalQuestions; i++) {
+                const star = document.createElement('div');
+                star.className = `star ${i < gameState.score ? 'active' : ''}`;
+                star.textContent = '★';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 工具函数：打乱数组
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            retryBtn.addEventListener('click', () => {
+                startLevel(gameState.currentLevel);
+            });
+            
+            levelBtn.addEventListener('click', () => {
+                gameResult.style.display = 'none';
+                levelSelection.style.display = 'block';
+                renderLevelSelection();
+            });
+        }
+        
+        // 初始化游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
